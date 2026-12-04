@@ -10,6 +10,7 @@ import {
   type PlantillaDiagnostico
 } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { track } from '@/lib/events';
 import { ProgressBar } from '@/components/ProgressBar';
 
 /**
@@ -145,6 +146,7 @@ export default function Diagnostico() {
         window.localStorage.setItem(RESULTADO_KEY, JSON.stringify(enviado.result));
         window.localStorage.removeItem(RESPUESTAS_KEY);
       }
+      track('diagnostic_completed', { templateId: plantilla.id });
       router.push(`/mi-mapa?id=${id}`);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Algo no salió como esperábamos. Probá de nuevo.');

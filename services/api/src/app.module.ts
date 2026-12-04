@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
-import { DatabaseModule } from './db/database.module';
+import { AnalyticsModule } from './analytics/analytics.module';
 import { AuthModule } from './auth/auth.module';
+import { DatabaseModule } from './db/database.module';
 import { DiagnosticsModule } from './diagnostics/diagnostics.module';
 import { HealthModule } from './health/health.module';
 import { ImpactModule } from './impact/impact.module';
@@ -15,7 +16,8 @@ import { PracticesModule } from './practices/practices.module';
     PlacesModule,
     DiagnosticsModule,
     PracticesModule,
-    ImpactModule
+    ImpactModule,
+    AnalyticsModule
   ]
 })
 export class AppModule {}

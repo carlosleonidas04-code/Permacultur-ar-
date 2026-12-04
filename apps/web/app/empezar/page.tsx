@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ApiError, crearLugar } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { track } from '@/lib/events';
 
 /**
  * Onboarding: escala + territorio + lugar.
@@ -56,6 +57,7 @@ export default function Empezar() {
       if (typeof window !== 'undefined') {
         window.localStorage.setItem(LUGAR_KEY, lugar.id);
       }
+      track('place_created', { placeType: escala });
       router.push('/diagnostico');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Algo no salió como esperábamos. Probá de nuevo.');
