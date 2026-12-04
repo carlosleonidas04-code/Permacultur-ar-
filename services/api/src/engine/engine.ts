@@ -1,5 +1,5 @@
 /**
- * Motor de diagnóstico y recomendación — v1.1 (IT0-6).
+ * Motor de diagnóstico y recomendación — v1.2 (IT0-8).
  * Ref: docs/product/diagnostic-engine.md
  *
  * Funciones PURAS (sin acceso a base): se testean en engine.spec.ts y son
@@ -9,16 +9,20 @@
  * mountain, compostera en suelo), las 4 reglas de recomendación nominadas
  * como señales explicables con prioridad, y VERSION_MOTOR persistida en el
  * snapshot para trazabilidad.
+ *
+ * Novedades v1.2 (issue #20): 5ª señal — viento fuerte (Zonda) sin cobertura
+ * vegetal recomienda la ruta «Diseñá tu lugar» (metodología de diseño de la
+ * biblioteca v1: observar → analizar → diseñar → implementar → evaluar).
  */
 
 import {
-  AJUSTES_TERRITORIALES_V11,
+  AJUSTES_TERRITORIALES_V12,
   DIMENSIONES_BASE,
   PUNTAJE_BASE,
-  REGLAS_V11
+  REGLAS_V12
 } from './reglas';
 
-export const VERSION_MOTOR = 'v1.1';
+export const VERSION_MOTOR = 'v1.2';
 
 export type Respuestas = Record<string, string>;
 
@@ -72,7 +76,7 @@ export function calcularPuntajes(
 
   const razones: string[] = [];
 
-  for (const regla of REGLAS_V11) {
+  for (const regla of REGLAS_V12) {
     if (!regla.respuestaKey) continue;
     if (regla.condicion(respuestas[regla.respuestaKey])) {
       puntajes[regla.dimension] += regla.delta;
@@ -80,7 +84,7 @@ export function calcularPuntajes(
     }
   }
 
-  for (const ajuste of AJUSTES_TERRITORIALES_V11) {
+  for (const ajuste of AJUSTES_TERRITORIALES_V12) {
     if (ajuste.territorioTag && tagsTerritorio.includes(ajuste.territorioTag)) {
       puntajes[ajuste.dimension] += ajuste.delta;
       razones.push(ajuste.razon);
@@ -101,11 +105,12 @@ export function calcularPuntajes(
 }
 
 /**
- * Las 4 reglas de recomendación nominadas del doc, como señales explicables:
+ * Las reglas de recomendación nominadas del doc, como señales explicables:
  * 1. agua prioritaria en zona árida (riego no optimizado) → ruta de agua.
  * 2. compostaje como puerta de entrada (orgánicos sin separar) → ruta de suelo.
  * 3. energía solar con alta radiación e interés declarado → ruta de energía.
  * 4. activación comunitaria (participación previa) → ruta de circularidad.
+ * 5. (v1.2) viento fuerte sin cobertura vegetal → ruta «Diseñá tu lugar».
  * No son deterministas: el usuario puede elegir otra ruta (regla de diseño).
  */
 export function senalesRecomendacion(
@@ -163,6 +168,23 @@ export function senalesRecomendacion(
       razones: [
         'Ya participás en actividades comunitarias: hay base colectiva.',
         'El impacto es mayor cuando se hace en red.'
+      ]
+    };
+  }
+
+  // v1.2 — viento fuerte (Zonda) y lugar sin cobertura vegetal:
+  // antes de plantar, conviene un diseño (sectores, cortavientos, zonificación).
+  const rutaDiseno = rutas.find((r) => r.slug === 'disena-tu-lugar');
+  if (
+    rutaDiseno &&
+    tagsTerritorio.includes('strong_winds') &&
+    respuestas['garden'] === 'nada'
+  ) {
+    senales[rutaDiseno.id] = {
+      prioridad: 'media',
+      razones: [
+        'Tu zona tiene vientos fuertes y tu lugar todavía no tiene cobertura vegetal que lo proteja.',
+        'Diseñar antes de plantar evita perder plantas y agua: sectores, cortavientos y zonificación.'
       ]
     };
   }

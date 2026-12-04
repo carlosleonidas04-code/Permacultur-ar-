@@ -2,6 +2,12 @@
  * Datos semilla — fuente única de los catálogos base.
  * Ref: docs/product/dimensions.md, docs/architecture/data-model.md,
  *      docs/product/diagnostic-engine.md, docs/territory/san-juan.md
+ *
+ * Corregido en IT0-8 (issue #20): el bloque de cierre de
+ * PLANTILLA_DIAGNOSTICO_HOGAR quedó duplicado/corrupto desde el PR #15 y
+ * rompía el typecheck del API (CI rojo permanente). Se restaura la sintaxis.
+ * La biblioteca v1 (ruta «Diseñá tu lugar» y acciones) vive en
+ * seed-data-biblioteca.ts para mantener este archivo estable.
  */
 
 export const DIMENSIONES = [
@@ -65,8 +71,6 @@ export const PLANTILLA_DIAGNOSTICO_HOGAR = {
     { key: 'heating_cooling', label: '¿Cómo calentás o refrescás tu vivienda?', options: ['gas', 'electrico', 'acondicionado', 'pasivo', 'nada'] },
     { key: 'community_participation', label: '¿Participás en actividades vecinales o comunitarias?', options: ['frecuente', 'a_veces', 'nunca'] },
     { key: 'priorities', label: '¿Qué te preocupa más hoy?', options: ['agua', 'alimentos', 'energia', 'residuos', 'comunidad', 'biodiversidad'] }
-  ]
-};    { key: 'priorities', label: '¿Qué te preocupa más hoy?', options: ['agua', 'alimentos', 'energia', 'residuos', 'comunidad', 'biodiversidad'] }
   ]
 };
 
@@ -195,12 +199,6 @@ export const METRICA_SEMILLAS_INTERCAMBIADAS = {
 };
 
 // ============================================================
-
-// ============================================================
-// IT0-3 — Slice vertical «Agua que vuelve» (hogar San Juan)
-// Ref: docs/product/diagnostic-engine.md, épica #1
-// ============================================================
-
 // IT0-5 — Seeds de las rutas 2-5 de lanzamiento (contenidos v1)
 // Ref: docs/product/sanjuan-content.md (rutas, acciones prioritarias)
 // ============================================================

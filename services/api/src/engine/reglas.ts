@@ -1,5 +1,5 @@
 /**
- * Reglas v1.1 del motor de diagnóstico.
+ * Reglas v1.2 del motor de diagnóstico.
  * Ref: docs/product/diagnostic-engine.md, docs/territory/san-juan.md
  *
  * Cada regla ajusta el puntaje de una dimensión según las respuestas del
@@ -11,6 +11,11 @@
  * (base × peso + ajuste) queda diferida a la expansión multi-territorio; con
  * peso 1 equivale al modelo base + deltas. Los pesos por territorio se
  * configurarán en territory_profiles.
+ *
+ * Novedades v1.2 (issue #20): ajuste territorial `strong_winds` (viento
+ * Zonda) a partir de la biblioteca de diseño — un lugar expuesto a vientos
+ * fuertes y sin cobertura vegetal pierde biodiversidad y confort; el
+ * cortavientos vegetal es la respuesta de diseño.
  */
 
 export interface Regla {
@@ -28,7 +33,7 @@ export interface Regla {
 const SI = 'si';
 const NO = 'no';
 
-export const REGLAS_V11: Regla[] = [
+export const REGLAS_V12: Regla[] = [
   {
     id: 'agua_municipal',
     dimension: 'agua',
@@ -155,7 +160,7 @@ export const REGLAS_V11: Regla[] = [
  * Ajustes territoriales. Se aplican según las etiquetas del perfil del
  * territorio (territory_profiles.tags), empezando por San Juan.
  */
-export const AJUSTES_TERRITORIALES_V11: Regla[] = [
+export const AJUSTES_TERRITORIALES_V12: Regla[] = [
   {
     id: 'terr_arid',
     dimension: 'agua',
@@ -195,6 +200,14 @@ export const AJUSTES_TERRITORIALES_V11: Regla[] = [
     territorioTag: 'mountain',
     condicion: () => true,
     razon: 'Zona de montaña: valor ecológico y potencial de restauración.'
+  },
+  {
+    id: 'terr_vientos_fuertes',
+    dimension: 'biodiversidad_territorio',
+    delta: -5,
+    territorioTag: 'strong_winds',
+    condicion: () => true,
+    razon: 'Vientos fuertes (Zonda): sin cortavientos vegetal, el lugar pierde humedad, suelo y biodiversidad.'
   }
 ];
 
