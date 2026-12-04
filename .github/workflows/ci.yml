@@ -11,26 +11,17 @@ jobs:
     name: apps/web — build
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout (repo SHA-256, diagnostico)
+      - name: Checkout via tarball (repo SHA-256)
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git --version
-          echo "REF=${GITHUB_REF}"
-          git -c extensions.objectFormat=sha256 init -b ci .
-          git config extensions.objectFormat sha256
-          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if ! git ls-remote origin 2>err_lsremote.txt; then
-            echo "::error::LSREMOTE: $(head -c 400 err_lsremote.txt | tr '\n' '|')"
-          else
-            echo "::notice::LSREMOTE_OK"
-          fi
-          if ! git fetch --depth 1 origin "${GITHUB_REF}" 2>err_fetch.txt; then
-            echo "::error::FETCH: $(head -c 400 err_fetch.txt | tr '\n' '|')"
-            exit 1
-          fi
-          git checkout FETCH_HEAD
+          curl -sfL -H "Authorization: Bearer ${GH_TOKEN}" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" -o repo.tgz \
+            || { echo "::error::TARBALL_FALLO (sha=${GITHUB_SHA})"; exit 1; }
+          tar -xzf repo.tgz --strip-components=1
+          rm repo.tgz
+          ls -la
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -48,26 +39,17 @@ jobs:
     name: services/api — build y test
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout (repo SHA-256, diagnostico)
+      - name: Checkout via tarball (repo SHA-256)
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git --version
-          echo "REF=${GITHUB_REF}"
-          git -c extensions.objectFormat=sha256 init -b ci .
-          git config extensions.objectFormat sha256
-          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if ! git ls-remote origin 2>err_lsremote.txt; then
-            echo "::error::LSREMOTE: $(head -c 400 err_lsremote.txt | tr '\n' '|')"
-          else
-            echo "::notice::LSREMOTE_OK"
-          fi
-          if ! git fetch --depth 1 origin "${GITHUB_REF}" 2>err_fetch.txt; then
-            echo "::error::FETCH: $(head -c 400 err_fetch.txt | tr '\n' '|')"
-            exit 1
-          fi
-          git checkout FETCH_HEAD
+          curl -sfL -H "Authorization: Bearer ${GH_TOKEN}" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" -o repo.tgz \
+            || { echo "::error::TARBALL_FALLO (sha=${GITHUB_SHA})"; exit 1; }
+          tar -xzf repo.tgz --strip-components=1
+          rm repo.tgz
+          ls -la
       - uses: actions/setup-node@v4
         with:
           node-version: 20
