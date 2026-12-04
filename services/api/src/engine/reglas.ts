@@ -1,11 +1,16 @@
 /**
- * Reglas v1 del motor de diagnóstico.
+ * Reglas v1.1 del motor de diagnóstico.
  * Ref: docs/product/diagnostic-engine.md, docs/territory/san-juan.md
  *
  * Cada regla ajusta el puntaje de una dimensión según las respuestas del
  * diagnóstico y las etiquetas territoriales del lugar. Todas exponen una
  * `razon` legible: la recomendación debe ser explicable (regla 3 del
  * diagnostic-engine.md).
+ *
+ * Nota de diseño v1.1 (issue #16): la fórmula del doc con peso por dimensión
+ * (base × peso + ajuste) queda diferida a la expansión multi-territorio; con
+ * peso 1 equivale al modelo base + deltas. Los pesos por territorio se
+ * configurarán en territory_profiles.
  */
 
 export interface Regla {
@@ -23,7 +28,15 @@ export interface Regla {
 const SI = 'si';
 const NO = 'no';
 
-export const REGLAS_V1: Regla[] = [
+export const REGLAS_V11: Regla[] = [
+  {
+    id: 'agua_municipal',
+    dimension: 'agua',
+    delta: 40,
+    respuestaKey: 'water_source',
+    condicion: (r) => r === 'red_municipal',
+    razon: 'Acceso a red municipal: base hídrica garantizada, queda el margen de eficiencia.'
+  },
   {
     id: 'riego_manguera',
     dimension: 'agua',
@@ -66,11 +79,11 @@ export const REGLAS_V1: Regla[] = [
   },
   {
     id: 'compostera',
-    dimension: 'residuos_circularidad',
+    dimension: 'suelo_alimentos',
     delta: 20,
     respuestaKey: 'compost',
     condicion: (r) => r === SI,
-    razon: 'Compostera activa: cerrás el ciclo de materia orgánica.'
+    razon: 'Compostera activa: ya existe un ciclo de fertilidad para el suelo.'
   },
   {
     id: 'suelo_degradado',
@@ -142,7 +155,7 @@ export const REGLAS_V1: Regla[] = [
  * Ajustes territoriales. Se aplican según las etiquetas del perfil del
  * territorio (territory_profiles.tags), empezando por San Juan.
  */
-export const AJUSTES_TERRITORIALES_V1: Regla[] = [
+export const AJUSTES_TERRITORIALES_V11: Regla[] = [
   {
     id: 'terr_arid',
     dimension: 'agua',
@@ -174,6 +187,14 @@ export const AJUSTES_TERRITORIALES_V1: Regla[] = [
     territorioTag: 'urban_heat',
     condicion: () => true,
     razon: 'Isla de calor urbana: el hábitat necesita sombra y vegetación.'
+  },
+  {
+    id: 'terr_montana',
+    dimension: 'biodiversidad_territorio',
+    delta: 5,
+    territorioTag: 'mountain',
+    condicion: () => true,
+    razon: 'Zona de montaña: valor ecológico y potencial de restauración.'
   }
 ];
 
