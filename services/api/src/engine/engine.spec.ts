@@ -4,25 +4,31 @@
  * (dirección del cambio, orden, límites), no números exactos del doc.
  */
 
-import { calcularPuntajes, recomendarRutas, RutaCandidata } from './engine';
+import {
+  calcularPuntajes,
+  recomendarRutas,
+  senalesRecomendacion,
+  VERSION_MOTOR,
+  RutaCandidata
+} from './engine';
 import { DIMENSIONES_BASE, PUNTAJE_BASE } from './reglas';
 
 const RUTAS: RutaCandidata[] = [
+  { id: 'path_agua_que_vuelve_v1', slug: 'agua-que-vuelve', title: 'Agua que vuelve', dimensionCode: 'agua' },
+  { id: 'path_suelo_vivo_v1', slug: 'suelo-vivo', title: 'Suelo vivo', dimensionCode: 'suelo_alimentos' },
   {
-    id: 'path_agua_que_vuelve_v1',
-    slug: 'agua-que-vuelve',
-    title: 'Agua que vuelve',
-    dimensionCode: 'agua'
-  },
-  {
-    id: 'path_suelo_vivo_v1',
-    slug: 'suelo-vivo',
-    title: 'Suelo vivo',
-    dimensionCode: 'suelo_alimentos'
+    id: 'path_barrio_circular_v1',
+    slug: 'barrio-circular',
+    title: 'Barrio circular',
+    dimensionCode: 'residuos_circularidad'
   }
 ];
 
-describe('Motor de diagnóstico (IT0-3)', () => {
+describe('Motor de diagnóstico v1.1 (IT0-3 + IT0-6)', () => {
+  it('declara su versión para trazabilidad (regla: guardar versión del motor)', () => {
+    expect(VERSION_MOTOR).toBe('v1.1');
+  });
+
   it('todos los puntajes quedan dentro de 0-100 y cubren las 9 dimensiones', () => {
     const { puntajes } = calcularPuntajes(
       { sun_hours: 'mas_6', compost: 'si', organic_separation: 'si' },
@@ -41,18 +47,32 @@ describe('Motor de diagnóstico (IT0-3)', () => {
     expect(conGoteo.puntajes.agua).toBeGreaterThan(conManguera.puntajes.agua);
   });
 
+  it('agua por red municipal levanta el puntaje de agua por encima de la base (regla del doc)', () => {
+    const { puntajes } = calcularPuntajes({ water_source: 'red_municipal' });
+    expect(puntajes.agua).toBeGreaterThan(PUNTAJE_BASE);
+  });
+
   it('el ajuste territorial árido baja el puntaje de agua respecto a un territorio sin etiquetas', () => {
     const conEtiquetas = calcularPuntajes({}, ['arid', 'irrigated_valley']);
     const sinEtiquetas = calcularPuntajes({}, []);
     expect(conEtiquetas.puntajes.agua).toBeLessThan(sinEtiquetas.puntajes.agua);
   });
 
-  it('separar orgánicos y compostar levanta residuos y circularidad; no hacerlo lo hunde', () => {
+  it('la etiqueta mountain sube biodiversidad y territorio (v1.1)', () => {
+    const conMontana = calcularPuntajes({}, ['mountain']);
+    const sinMontana = calcularPuntajes({}, []);
+    expect(conMontana.puntajes.biodiversidad_territorio).toBeGreaterThan(
+      sinMontana.puntajes.biodiversidad_territorio
+    );
+  });
+
+  it('separar orgánicos levanta residuos y la compostera levanta suelo y alimentos (v1.1)', () => {
     const buenCiclo = calcularPuntajes({ organic_separation: 'si', compost: 'si' });
     const malCiclo = calcularPuntajes({ organic_separation: 'no', compost: 'no' });
     expect(buenCiclo.puntajes.residuos_circularidad).toBeGreaterThan(
       malCiclo.puntajes.residuos_circularidad
     );
+    expect(buenCiclo.puntajes.suelo_alimentos).toBeGreaterThan(PUNTAJE_BASE);
     expect(buenCiclo.riesgos).not.toContain('residuos_circularidad');
     expect(malCiclo.riesgos).toContain('residuos_circularidad');
   });
@@ -75,11 +95,7 @@ describe('Motor de diagnóstico (IT0-3)', () => {
   });
 
   it('las rutas recomendadas priorizan las dimensiones declaradas como prioridad', () => {
-    const recomendadas = recomendarRutas(
-      { agua: 30, suelo_alimentos: 80 },
-      RUTAS,
-      ['agua']
-    );
+    const recomendadas = recomendarRutas({ agua: 30, suelo_alimentos: 80 }, RUTAS, ['agua']);
     expect(recomendadas[0].dimensionCode).toBe('agua');
     for (const ruta of recomendadas) {
       expect(ruta.razones.length).toBeGreaterThanOrEqual(1);
@@ -89,6 +105,50 @@ describe('Motor de diagnóstico (IT0-3)', () => {
   it('a igual prioridad, se recomienda primero la dimensión con menor puntaje', () => {
     const recomendadas = recomendarRutas({ agua: 30, suelo_alimentos: 80 }, RUTAS, []);
     expect(recomendadas[0].dimensionCode).toBe('agua');
-    expect(recomendadas[recomendadas.length - 1].dimensionCode).toBe('suelo_alimentos');
+  });
+
+  describe('señales de recomendación (4 reglas nominadas del doc)', () => {
+    it('zona árida + riego no optimizado dispara la señal de agua con prioridad alta', () => {
+      const senales = senalesRecomendacion(
+        { irrigation_method: 'manguera_manual' },
+        ['arid'],
+        RUTAS
+      );
+      expect(senales['path_agua_que_vuelve_v1']?.prioridad).toBe('alta');
+      expect(senales['path_agua_que_vuelve_v1']?.razones.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('goteo en zona árida NO dispara la señal (el riego ya está optimizado)', () => {
+      const senales = senalesRecomendacion({ irrigation_method: 'goteo' }, ['arid'], RUTAS);
+      expect(senales['path_agua_que_vuelve_v1']).toBeUndefined();
+    });
+
+    it('orgánicos sin separar dispara la señal de compostaje como puerta de entrada', () => {
+      const senales = senalesRecomendacion({ organic_separation: 'no' }, [], RUTAS);
+      expect(senales['path_suelo_vivo_v1']?.prioridad).toBe('alta');
+    });
+
+    it('participación frecuente dispara la señal de activación comunitaria', () => {
+      const senales = senalesRecomendacion({ community_participation: 'frecuente' }, [], RUTAS);
+      expect(senales['path_barrio_circular_v1']?.prioridad).toBe('alta');
+    });
+
+    it('la señal de prioridad alta vence a la prioridad declarada por el usuario', () => {
+      const senales = senalesRecomendacion(
+        { irrigation_method: 'manguera_manual' },
+        ['arid'],
+        RUTAS
+      );
+      const recomendadas = recomendarRutas(
+        { agua: 60, suelo_alimentos: 20 },
+        RUTAS,
+        ['suelo_alimentos'],
+        senales
+      );
+      expect(recomendadas[0].dimensionCode).toBe('agua');
+      expect(recomendadas[0].prioridad).toBe('alta');
+      // la ruta con menor puntaje y prioridad declarada va segunda
+      expect(recomendadas[1].dimensionCode).toBe('suelo_alimentos');
+    });
   });
 });

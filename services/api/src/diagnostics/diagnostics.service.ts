@@ -6,8 +6,21 @@ import {
 } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 import { DatabaseService } from '../db/database.service';
-import { DiagnosticRow, diagnosticTemplates, diagnostics, places, territoryProfiles } from '../db/schema';
-import { calcularPuntajes, recomendarRutas, RutaCandidata, Respuestas } from '../engine/engine';
+import {
+  DiagnosticRow,
+  diagnosticTemplates,
+  diagnostics,
+  places,
+  territoryProfiles
+} from '../db/schema';
+import {
+  calcularPuntajes,
+  recomendarRutas,
+  senalesRecomendacion,
+  VERSION_MOTOR,
+  RutaCandidata,
+  Respuestas
+} from '../engine/engine';
 import { CreateDiagnosticDto, SubmitDiagnosticDto } from './dto/diagnostics.dto';
 
 // Territorio de referencia del piloto (San Juan) mientras no haya lugar asociado.
@@ -84,22 +97,26 @@ export class DiagnosticsService {
     const tags = await this.tagsTerritorio(diagnostico.placeId);
     const puntajes = calcularPuntajes(dto.answers, tags);
 
-    // Rutas activas como candidatas; el orden y las razones las da el motor.
+    // Rutas activas como candidatas; el orden y las razones las da el motor,
+    // con las señales de las 4 reglas de recomendación nominadas (v1.1).
     const rutas = await this.rutasCandidatas();
+    const senales = senalesRecomendacion(dto.answers, tags, rutas);
     const prioridad = dto.answers['priorities'];
     const recomendadas = recomendarRutas(
       puntajes.puntajes,
       rutas,
-      prioridad ? [prioridad] : []
+      prioridad ? [prioridad] : [],
+      senales
     );
 
+    // Trazabilidad (regla del doc): el snapshot guarda la versión del motor.
     const [row] = await this.database.db
       .update(diagnostics)
       .set({
         answers: dto.answers,
         status: 'submitted',
         submittedAt: new Date(),
-        result: { ...puntajes, rutasRecomendadas: recomendadas }
+        result: { motorVersion: VERSION_MOTOR, ...puntajes, rutasRecomendadas: recomendadas }
       })
       .where(eq(diagnostics.id, diagnosticId))
       .returning();
