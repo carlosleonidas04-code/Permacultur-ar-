@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ApiError, resumenImpacto, type ResumenImpacto } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { track } from '@/lib/events';
 import { ImpactStat } from '@/components/ImpactStat';
 import { EmptyState } from '@/components/EmptyState';
 
@@ -18,6 +19,11 @@ export default function Impacto() {
   useEffect(() => {
     if (listo && !usuario) router.replace('/ingresar');
   }, [listo, usuario, router]);
+
+  // impact_viewed: una vez por sesión (issue #18).
+  useEffect(() => {
+    track('impact_viewed', undefined, { once: true });
+  }, []);
 
   useEffect(() => {
     if (!usuario) return;

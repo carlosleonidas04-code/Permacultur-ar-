@@ -11,6 +11,7 @@ import {
   type Accion
 } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { track } from '@/lib/events';
 import { DimensionBadge } from '@/components/DimensionBadge';
 
 const DIFICULTAD: Record<string, string> = {
@@ -84,6 +85,7 @@ export default function DetalleAccion() {
     try {
       await completarAccionUsuario(iniciadaId, notas ? { notas } : undefined);
       setHecha(true);
+      track('action_completed', accion?.metricCode ? { metricCode: accion.metricCode } : undefined);
       router.push('/impacto');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Algo no salió como esperábamos. Probá de nuevo.');
