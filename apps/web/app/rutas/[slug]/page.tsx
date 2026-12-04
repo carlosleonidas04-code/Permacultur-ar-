@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { listarRutas, type Ruta } from '@/lib/api';
+import { track } from '@/lib/events';
 import { ActionCard } from '@/components/ActionCard';
 import { DimensionBadge } from '@/components/DimensionBadge';
 
@@ -20,7 +21,7 @@ export default function DetalleRuta() {
       try {
         const rutas = await listarRutas();
         if (!activo) return;
-        setRutas(rutas.find((r) => r.slug === params.slug) ?? null);
+        setRuta(rutas.find((r) => r.slug === params.slug) ?? null);
       } catch {
         if (activo) setError('No pudimos cargar la ruta. Verificá tu conexión.');
       } finally {
@@ -30,6 +31,11 @@ export default function DetalleRuta() {
     return () => {
       activo = false;
     };
+  }, [params.slug]);
+
+  // path_started: una vez por sesión por ruta (issue #18).
+  useEffect(() => {
+    track('path_started', undefined, { once: true, claveOnce: params.slug });
   }, [params.slug]);
 
   if (cargando) return <p className="py-10 text-center text-sm text-carbon/60">Cargando ruta…</p>;
