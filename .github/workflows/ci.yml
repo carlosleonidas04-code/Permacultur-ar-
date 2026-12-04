@@ -26,7 +26,7 @@ jobs:
         run: npm run build
 
   api:
-    name: services/api — build
+    name: services/api — build y test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +39,9 @@ jobs:
       - name: Typecheck
         working-directory: services/api
         run: npm run typecheck
+      - name: Test
+        working-directory: services/api
+        run: npm test
       - name: Build
         working-directory: services/api
         run: npm run build
