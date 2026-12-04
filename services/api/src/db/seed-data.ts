@@ -67,3 +67,118 @@ export const PLANTILLA_DIAGNOSTICO_HOGAR = {
     { key: 'priorities', label: '¿Qué te preocupa más hoy?', options: ['agua', 'alimentos', 'energia', 'residuos', 'comunidad', 'biodiversidad'] }
   ]
 };
+
+// ============================================================
+// IT0-3 — Slice vertical «Agua que vuelve» (hogar San Juan)
+// Ref: docs/product/diagnostic-engine.md, épica #1
+// ============================================================
+
+export const RUTA_AGUA_QUE_VUELVE = {
+  id: 'path_agua_que_vuelve_v1',
+  slug: 'agua-que-vuelve',
+  title: 'Agua que vuelve',
+  description:
+    'Cinco etapas para que el agua de tu hogar rinda el doble: medir, mejorar el riego, captar, reutilizar y compartir.',
+  dimensionCode: 'agua',
+  audience: 'home',
+  version: 1,
+  active: true
+};
+
+export const ETAPAS_AGUA_QUE_VUELVE = [
+  {
+    id: 'ps_agua_1_medir',
+    pathId: 'path_agua_que_vuelve_v1',
+    stepNumber: 1,
+    title: 'Medí y detectá pérdidas',
+    description: 'Conocé cuánta agua usás y encontrá fugas: no se puede cuidar lo que no se mide.',
+    estimatedMinutes: 45
+  },
+  {
+    id: 'ps_agua_2_riego',
+    pathId: 'path_agua_que_vuelve_v1',
+    stepNumber: 2,
+    title: 'Mejorá la forma de regar',
+    description: 'Del riego por manguera al riego de precisión: menos litros, mismos cultivos.',
+    estimatedMinutes: 45
+  },
+  {
+    id: 'ps_agua_3_captar',
+    pathId: 'path_agua_que_vuelve_v1',
+    stepNumber: 3,
+    title: 'Captá agua',
+    description: 'Aprovechá las pocas lluvias del oasis: techos, canaletas y tanques.',
+    estimatedMinutes: 60
+  },
+  {
+    id: 'ps_agua_4_reutilizar',
+    pathId: 'path_agua_que_vuelve_v1',
+    stepNumber: 4,
+    title: 'Reutilizá el agua',
+    description: 'Agua gris de lavabo y lavarropas hacia el jardín, con filtros simples.',
+    estimatedMinutes: 50
+  },
+  {
+    id: 'ps_agua_5_compartir',
+    pathId: 'path_agua_que_vuelve_v1',
+    stepNumber: 5,
+    title: 'Compartí lo aprendido',
+    description: 'Mostrá tus resultados al barrio: el agua aprende cuando circula entre vecinos.',
+    estimatedMinutes: 30
+  }
+];
+
+export const ACCIONES_AGUA_QUE_VUELVE = [
+  {
+    id: 'act_medir_consumo',
+    title: 'Medí tu consumo de agua',
+    description:
+      'Leé el medidor o registrá tu consumo durante una semana: es la línea de base de todo lo demás.',
+    dimensionCode: 'agua',
+    stepId: 'ps_agua_1_medir',
+    estimatedMinutes: 20,
+    difficulty: 'facil',
+    metricCode: 'water_saved',
+    defaultAmount: 40,
+    active: true
+  },
+  {
+    id: 'act_detectar_fugas',
+    title: 'Detectá fugas en tu casa',
+    description:
+      'Revisá canillas, cisternas y conexiones: una goteando despericia decenas de litros por día.',
+    dimensionCode: 'agua',
+    stepId: 'ps_agua_1_medir',
+    estimatedMinutes: 25,
+    difficulty: 'facil',
+    metricCode: 'water_saved',
+    defaultAmount: 30,
+    active: true
+  },
+  {
+    id: 'act_mulching',
+    title: 'Aplicá mulching',
+    description:
+      'Cubrí el suelo con paja, hojas o restos de poda: reduce la evaporación en clima árido y alimenta el suelo.',
+    dimensionCode: 'agua',
+    stepId: 'ps_agua_2_riego',
+    estimatedMinutes: 30,
+    difficulty: 'facil',
+    metricCode: 'water_saved',
+    defaultAmount: 50,
+    active: true
+  },
+  {
+    id: 'act_goteo_piloto',
+    title: 'Montá un piloto de riego por goteo',
+    description:
+      'Con botellas recicladas o goteros baratos: el riego de máxima eficiencia, empezando por una cantero.',
+    dimensionCode: 'agua',
+    stepId: 'ps_agua_2_riego',
+    estimatedMinutes: 60,
+    difficulty: 'medio',
+    metricCode: 'water_saved',
+    defaultAmount: 80,
+    active: true
+  }
+];
