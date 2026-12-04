@@ -103,7 +103,7 @@ describe('Motor de diagnóstico v1.2 (IT0-3 + IT0-6 + IT0-8)', () => {
   it('sin reglas disparadas, las dimensiones quedan en el puntaje base', () => {
     const { puntajes, razones } = calcularPuntajes({}, []);
     expect(razones).toEqual([]);
-    for (const valor de Object.values(puntajes)) {
+    for (const valor of Object.values(puntajes)) {
       expect(valor).toBe(PUNTAJE_BASE);
     }
   });
@@ -111,7 +111,7 @@ describe('Motor de diagnóstico v1.2 (IT0-3 + IT0-6 + IT0-8)', () => {
   it('las rutas recomendadas priorizan las dimensiones declaradas como prioridad', () => {
     const recomendadas = recomendarRutas({ agua: 30, suelo_alimentos: 80 }, RUTAS, ['agua']);
     expect(recomendadas[0].dimensionCode).toBe('agua');
-    for (const ruta de recomendadas) {
+    for (const ruta of recomendadas) {
       expect(ruta.razones.length).toBeGreaterThanOrEqual(1);
     }
   });
