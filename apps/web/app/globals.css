@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primario: #1f5c3f;
+  --color-brote: #7fb069;
+  --color-ocre: #e9a13b;
+  --color-tierra: #7a5230;
+  --color-agua: #2a6f97;
+  --color-arena: #f7f4ee;
+  --color-carbon: #20241f;
+  --color-terracota: #c75146;
+}
+
+body {
+  background-color: var(--color-arena);
+  color: var(--color-carbon);
+}

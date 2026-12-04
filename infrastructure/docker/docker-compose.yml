@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: permacultur-ar-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-permacultur}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-permacultur}
+      POSTGRES_DB: ${POSTGRES_DB:-permacultur_ar}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-permacultur} -d ${POSTGRES_DB:-permacultur_ar}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: permacultur-ar-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db_data:
