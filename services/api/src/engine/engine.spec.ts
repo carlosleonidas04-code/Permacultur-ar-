@@ -21,12 +21,18 @@ const RUTAS: RutaCandidata[] = [
     slug: 'barrio-circular',
     title: 'Barrio circular',
     dimensionCode: 'residuos_circularidad'
+  },
+  {
+    id: 'path_disena_tu_lugar_v1',
+    slug: 'disena-tu-lugar',
+    title: 'Diseñá tu lugar',
+    dimensionCode: 'biodiversidad_territorio'
   }
 ];
 
-describe('Motor de diagnóstico v1.1 (IT0-3 + IT0-6)', () => {
+describe('Motor de diagnóstico v1.2 (IT0-3 + IT0-6 + IT0-8)', () => {
   it('declara su versión para trazabilidad (regla: guardar versión del motor)', () => {
-    expect(VERSION_MOTOR).toBe('v1.1');
+    expect(VERSION_MOTOR).toBe('v1.2');
   });
 
   it('todos los puntajes quedan dentro de 0-100 y cubren las 9 dimensiones', () => {
@@ -66,6 +72,14 @@ describe('Motor de diagnóstico v1.1 (IT0-3 + IT0-6)', () => {
     );
   });
 
+  it('la etiqueta strong_winds (Zonda) baja biodiversidad y territorio (v1.2)', () => {
+    const conZonda = calcularPuntajes({}, ['strong_winds']);
+    const sinZonda = calcularPuntajes({}, []);
+    expect(conZonda.puntajes.biodiversidad_territorio).toBeLessThan(
+      sinZonda.puntajes.biodiversidad_territorio
+    );
+  });
+
   it('separar orgánicos levanta residuos y la compostera levanta suelo y alimentos (v1.1)', () => {
     const buenCiclo = calcularPuntajes({ organic_separation: 'si', compost: 'si' });
     const malCiclo = calcularPuntajes({ organic_separation: 'no', compost: 'no' });
@@ -89,7 +103,7 @@ describe('Motor de diagnóstico v1.1 (IT0-3 + IT0-6)', () => {
   it('sin reglas disparadas, las dimensiones quedan en el puntaje base', () => {
     const { puntajes, razones } = calcularPuntajes({}, []);
     expect(razones).toEqual([]);
-    for (const valor of Object.values(puntajes)) {
+    for (const valor de Object.values(puntajes)) {
       expect(valor).toBe(PUNTAJE_BASE);
     }
   });
@@ -97,7 +111,7 @@ describe('Motor de diagnóstico v1.1 (IT0-3 + IT0-6)', () => {
   it('las rutas recomendadas priorizan las dimensiones declaradas como prioridad', () => {
     const recomendadas = recomendarRutas({ agua: 30, suelo_alimentos: 80 }, RUTAS, ['agua']);
     expect(recomendadas[0].dimensionCode).toBe('agua');
-    for (const ruta of recomendadas) {
+    for (const ruta de recomendadas) {
       expect(ruta.razones.length).toBeGreaterThanOrEqual(1);
     }
   });
@@ -107,7 +121,7 @@ describe('Motor de diagnóstico v1.1 (IT0-3 + IT0-6)', () => {
     expect(recomendadas[0].dimensionCode).toBe('agua');
   });
 
-  describe('señales de recomendación (4 reglas nominadas del doc)', () => {
+  describe('señales de recomendación (reglas nominadas del doc)', () => {
     it('zona árida + riego no optimizado dispara la señal de agua con prioridad alta', () => {
       const senales = senalesRecomendacion(
         { irrigation_method: 'manguera_manual' },
@@ -131,6 +145,17 @@ describe('Motor de diagnóstico v1.1 (IT0-3 + IT0-6)', () => {
     it('participación frecuente dispara la señal de activación comunitaria', () => {
       const senales = senalesRecomendacion({ community_participation: 'frecuente' }, [], RUTAS);
       expect(senales['path_barrio_circular_v1']?.prioridad).toBe('alta');
+    });
+
+    it('viento fuerte (Zonda) + lugar sin vegetación dispara la señal de diseño (v1.2)', () => {
+      const senales = senalesRecomendacion({ garden: 'nada' }, ['strong_winds'], RUTAS);
+      expect(senales['path_disena_tu_lugar_v1']?.prioridad).toBe('media');
+      expect(senales['path_disena_tu_lugar_v1']?.razones.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('con cobertura vegetal no hay señal de diseño aunque haya Zonda (contraejemplo)', () => {
+      const senales = senalesRecomendacion({ garden: 'huerta' }, ['strong_winds'], RUTAS);
+      expect(senales['path_disena_tu_lugar_v1']).toBeUndefined();
     });
 
     it('la señal de prioridad alta vence a la prioridad declarada por el usuario', () => {
