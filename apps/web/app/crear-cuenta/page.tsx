@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { track } from '@/lib/events';
 
 export default function CrearCuenta() {
   const router = useRouter();
@@ -26,6 +27,7 @@ export default function CrearCuenta() {
     setCargando(true);
     try {
       await crearCuenta({ email, password, name: nombre, acceptedTerms: true });
+      track('signup_completed');
       router.push('/empezar');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Algo no salió como esperábamos. Probá de nuevo.');
