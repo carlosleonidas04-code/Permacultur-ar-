@@ -1,6 +1,8 @@
+import Link from 'next/link';
+
 export default function Bienvenida() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center gap-8 px-6 py-16 text-center">
+    <div className="flex flex-col items-center gap-8 px-2 py-10 text-center">
       <header className="space-y-3">
         <h1 className="text-4xl font-bold text-primario">Permacultur-ar</h1>
         <p className="text-xl text-carbon">
@@ -11,27 +13,28 @@ export default function Bienvenida() {
       <ul className="space-y-2 text-sm text-carbon/80">
         <li>Descubrí qué podés mejorar en tu lugar.</li>
         <li>Recibí una ruta práctica y adaptada a tu zona.</li>
-        <li>Conectate con personas, proyectos y recursos de tu comunidad.</li>
+        <li>Registrá tus avances y mirá tu impacto real.</li>
       </ul>
 
       <nav className="flex w-full max-w-xs flex-col gap-3">
-        <a
-          href="#"
+        <Link
+          href="/empezar"
           className="rounded-boton bg-primario px-6 py-4 text-base font-semibold text-white hover:opacity-90"
         >
           Comenzar
-        </a>
-        <a
-          href="#"
+        </Link>
+        <Link
+          href="/rutas"
           className="rounded-boton border border-primario px-6 py-4 text-base font-semibold text-primario hover:bg-primario/5"
         >
           Explorar sin cuenta
-        </a>
+        </Link>
       </nav>
 
-      <footer className="text-xs text-carbon/60">
-        Piloto en San Juan · Próximamente diagnóstico regenerativo
-      </footer>
-    </main>
+      <p className="max-w-sm text-xs text-carbon/60">
+        En menos de 10 minutos: contanos tu lugar, hacé el diagnóstico y completá tu
+        primera acción. Sin costo, sin culpa y con tus datos privados por defecto.
+      </p>
+    </div>
   );
 }

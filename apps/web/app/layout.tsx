@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { AuthProvider } from '@/lib/auth';
+import { Navbar } from '@/components/Navbar';
 
 export const metadata: Metadata = {
   title: 'Permacultur-ar',
@@ -14,8 +16,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
-      <body className="min-h-screen antialiased">{children}</body>
+    <html lang="es-AR">
+      <body className="min-h-screen bg-arena text-carbon antialiased">
+        <AuthProvider>
+          <Navbar />
+          <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
+          <footer className="mx-auto max-w-3xl px-4 py-8 text-center text-xs text-carbon/50">
+            Piloto en San Juan · Diseñá regeneración: desde tu hogar hasta tu territorio.
+          </footer>
+        </AuthProvider>
+      </body>
     </html>
   );
 }
