@@ -1,0 +1,8 @@
+{
+  "name": "@permacultur-ar/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Catálogos y tipos compartidos entre web y api (IT0-3b). El motor sigue en services/api; aquí sólo viven tipos, catálogos de dimensiones y niveles de madurez.",
+  "main": "src/index.ts",
+  "types": "src/index.ts"
+}
