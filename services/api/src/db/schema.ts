@@ -220,6 +220,30 @@ export const impactRecords = pgTable('impact_records', {
   recordedAt: timestamp('recorded_at', { withTimezone: true }).notNull().defaultNow()
 });
 
+export const refreshTokens = pgTable('refresh_tokens', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  tokenHash: text('token_hash').notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+});
+
+// ============================================================
+// IT0-7 — Analytics mínimo del embudo (issue #18)
+// Eventos anónimos o ligados a sesión; sin PII; retención 90 días.
+// ============================================================
+
+export const analyticsEvents = pgTable('analytics_events', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+  event: text('event').notNull(),
+  payload: jsonb('payload'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+});
+
 export type UserRow = typeof users.$inferSelect;
 export type PlaceRow = typeof places.$inferSelect;
 export type TerritoryRow = typeof territories.$inferSelect;
@@ -230,3 +254,5 @@ export type PathStepRow = typeof pathSteps.$inferSelect;
 export type ActionRow = typeof actions.$inferSelect;
 export type UserActionRow = typeof userActions.$inferSelect;
 export type ImpactRecordRow = typeof impactRecords.$inferSelect;
+export type RefreshTokenRow = typeof refreshTokens.$inferSelect;
+export type AnalyticsEventRow = typeof analyticsEvents.$inferSelect;
