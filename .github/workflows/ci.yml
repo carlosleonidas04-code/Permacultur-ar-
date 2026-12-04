@@ -11,14 +11,25 @@ jobs:
     name: apps/web — build
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout (repo SHA-256)
+      - name: Checkout (repo SHA-256, diagnostico)
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          git --version
+          echo "REF=${GITHUB_REF}"
           git -c extensions.objectFormat=sha256 init -b ci .
+          git config extensions.objectFormat sha256
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git fetch --depth 1 origin "${GITHUB_REF}"
+          if ! git ls-remote origin 2>err_lsremote.txt; then
+            echo "::error::LSREMOTE: $(head -c 400 err_lsremote.txt | tr '\n' '|')"
+          else
+            echo "::notice::LSREMOTE_OK"
+          fi
+          if ! git fetch --depth 1 origin "${GITHUB_REF}" 2>err_fetch.txt; then
+            echo "::error::FETCH: $(head -c 400 err_fetch.txt | tr '\n' '|')"
+            exit 1
+          fi
           git checkout FETCH_HEAD
       - uses: actions/setup-node@v4
         with:
@@ -37,14 +48,25 @@ jobs:
     name: services/api — build y test
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout (repo SHA-256)
+      - name: Checkout (repo SHA-256, diagnostico)
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          git --version
+          echo "REF=${GITHUB_REF}"
           git -c extensions.objectFormat=sha256 init -b ci .
+          git config extensions.objectFormat sha256
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git fetch --depth 1 origin "${GITHUB_REF}"
+          if ! git ls-remote origin 2>err_lsremote.txt; then
+            echo "::error::LSREMOTE: $(head -c 400 err_lsremote.txt | tr '\n' '|')"
+          else
+            echo "::notice::LSREMOTE_OK"
+          fi
+          if ! git fetch --depth 1 origin "${GITHUB_REF}" 2>err_fetch.txt; then
+            echo "::error::FETCH: $(head -c 400 err_fetch.txt | tr '\n' '|')"
+            exit 1
+          fi
           git checkout FETCH_HEAD
       - uses: actions/setup-node@v4
         with:
