@@ -16,7 +16,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git init -c extensions.objectFormat=sha256 -b ci .
+          git -c extensions.objectFormat=sha256 init -b ci .
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git fetch --depth 1 origin "${GITHUB_REF}"
           git checkout FETCH_HEAD
@@ -42,7 +42,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git init -c extensions.objectFormat=sha256 -b ci .
+          git -c extensions.objectFormat=sha256 init -b ci .
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git fetch --depth 1 origin "${GITHUB_REF}"
           git checkout FETCH_HEAD
