@@ -133,18 +133,100 @@ export const diagnosticTemplates = pgTable('diagnostic_templates', {
   questions: jsonb('questions').notNull()
 });
 
-export const refreshTokens = pgTable('refresh_tokens', {
+// ============================================================
+// IT0-3 — Slice vertical «Agua que vuelve»
+// Ref: docs/product/diagnostic-engine.md, épica #1
+// ============================================================
+
+export const diagnostics = pgTable('diagnostics', {
   id: uuid('id').primaryKey().defaultRandom(),
   userId: uuid('user_id')
     .notNull()
     .references(() => users.id, { onDelete: 'cascade' }),
-  tokenHash: text('token_hash').notNull(),
-  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-  revokedAt: timestamp('revoked_at', { withTimezone: true }),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+  placeId: uuid('place_id').references(() => places.id, { onDelete: 'set null' }),
+  templateId: text('template_id').notNull(),
+  status: text('status').notNull().default('draft'), // draft | submitted
+  answers: jsonb('answers').$type<Record<string, string>>(),
+  // Snapshot del resultado al momento de submit: puntajes, fortalezas,
+  // riesgos, oportunidades y rutas recomendadas con razones visibles.
+  result: jsonb('result'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  submittedAt: timestamp('submitted_at', { withTimezone: true })
+});
+
+export const paths = pgTable('paths', {
+  id: text('id').primaryKey(),
+  slug: text('slug').notNull().unique(),
+  title: text('title').notNull(),
+  description: text('description'),
+  dimensionCode: text('dimension_code').references(() => dimensions.code),
+  audience: text('audience').notNull().default('home'),
+  version: integer('version').notNull().default(1),
+  active: boolean('active').notNull().default(true)
+});
+
+export const pathSteps = pgTable('path_steps', {
+  id: text('id').primaryKey(),
+  pathId: text('path_id')
+    .notNull()
+    .references(() => paths.id, { onDelete: 'cascade' }),
+  stepNumber: integer('step_number').notNull(),
+  title: text('title').notNull(),
+  description: text('description'),
+  estimatedMinutes: integer('estimated_minutes')
+});
+
+export const actions = pgTable('actions', {
+  id: text('id').primaryKey(),
+  title: text('title').notNull(),
+  description: text('description'),
+  dimensionCode: text('dimension_code').references(() => dimensions.code),
+  stepId: text('step_id').references(() => pathSteps.id, { onDelete: 'set null' }),
+  estimatedMinutes: integer('estimated_minutes'),
+  difficulty: text('difficulty').notNull().default('facil'), // facil | medio | avanzado
+  metricCode: text('metric_code').references(() => metricDefinitions.code),
+  defaultAmount: doublePrecision('default_amount'),
+  active: boolean('active').notNull().default(true)
+});
+
+export const userActions = pgTable('user_actions', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  actionId: text('action_id')
+    .notNull()
+    .references(() => actions.id),
+  pathId: text('path_id').references(() => paths.id, { onDelete: 'set null' }),
+  status: text('status').notNull().default('pending'), // pending | completed
+  evidence: jsonb('evidence'), // notas, foto declarada, medición del usuario (self_reported)
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  completedAt: timestamp('completed_at', { withTimezone: true })
+});
+
+export const impactRecords = pgTable('impact_records', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  userActionId: uuid('user_action_id').references(() => userActions.id, {
+    onDelete: 'set null'
+  }),
+  metricCode: text('metric_code')
+    .notNull()
+    .references(() => metricDefinitions.code),
+  amount: doublePrecision('amount').notNull(),
+  confidenceLevel: text('confidence_level').notNull().default('self_reported'),
+  recordedAt: timestamp('recorded_at', { withTimezone: true }).notNull().defaultNow()
 });
 
 export type UserRow = typeof users.$inferSelect;
 export type PlaceRow = typeof places.$inferSelect;
 export type TerritoryRow = typeof territories.$inferSelect;
 export type TerritoryProfileRow = typeof territoryProfiles.$inferSelect;
+export type DiagnosticRow = typeof diagnostics.$inferSelect;
+export type PathRow = typeof paths.$inferSelect;
+export type PathStepRow = typeof pathSteps.$inferSelect;
+export type ActionRow = typeof actions.$inferSelect;
+export type UserActionRow = typeof userActions.$inferSelect;
+export type ImpactRecordRow = typeof impactRecords.$inferSelect;
